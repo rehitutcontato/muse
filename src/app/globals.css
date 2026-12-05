@@ -1,0 +1,1570 @@
+/* ==========================================================================
+   PROJETO PASSO — Design System, Tokens Dia/Noite & Scroll Diagonal Nativo
+   Seguindo Modern Web Guidance:
+   - color-mix(in oklab, ...) (evita bug de matiz magenta do oklch em neutros)
+   - CSS Scroll-Driven Animations com @supports + (animation-range: 0% 100%)
+   - Opt-in de movimento contínuo em @media (prefers-reduced-motion: no-preference)
+   - <dialog> nativo com overscroll-behavior: contain e ::backdrop
+   ========================================================================== */
+
+:root {
+  --day-surface: #fcfcfc;
+  --night-surface: #17171a;
+  --day-surface-raised: #ffffff;
+  --night-surface-raised: #222228;
+  --day-ink: #17171a;
+  --night-ink: #f5f5f7;
+  --day-ink-muted: #52525e;
+  --night-ink-muted: #b0b0be;
+  --day-border: #d9dee8;
+  --night-border: #343440;
+
+  /* 0 = dia, 1 = noite (atualizado suavemente pelo progresso do scroll) */
+  --night: 0;
+  --scroll-p: 0;
+
+  /* Cores dinâmicas em oklab para manter neutros puros */
+  --surface: color-mix(in oklab, var(--day-surface), var(--night-surface) calc(var(--night) * 100%));
+  --surface-raised: color-mix(in oklab, var(--day-surface-raised), var(--night-surface-raised) calc(var(--night) * 100%));
+  --ink: color-mix(in oklab, var(--day-ink), var(--night-ink) calc(var(--night) * 100%));
+  --ink-muted: color-mix(in oklab, var(--day-ink-muted), var(--night-ink-muted) calc(var(--night) * 100%));
+  --border: color-mix(in oklab, var(--day-border), var(--night-border) calc(var(--night) * 100%));
+
+  --surface-glass-day: rgb(255 255 255 / 0.78);
+  --surface-glass-night: rgb(23 23 28 / 0.74);
+  --surface-glass: color-mix(in oklab, var(--surface-glass-day), var(--surface-glass-night) calc(var(--night) * 100%));
+
+  /* Paleta da marca Muse / Meta */
+  --blue-400: #0082fb;
+  --blue-500: #0064e0;
+  --blue-700: #0040dc;
+  --brand-gradient: linear-gradient(225deg, #0040dc 0%, #0064e0 30%, #0082fb 75%);
+  --cream-100: #f7f1e8;
+  --fur-300: #e6d3bc;
+  --orange-origami: #f2a93b;
+  --orange-chair: #e2672b;
+  --success: #168049;
+  --success-bg: rgb(30 158 90 / 0.14);
+  --warning: #9a5b00;
+  --warning-bg: rgb(242 169 59 / 0.18);
+  --danger: #c62828;
+
+  /* Raios e sombras */
+  --r-s: 10px;
+  --r-m: 16px;
+  --r-l: 24px;
+  --r-app: 32px;
+  --r-pill: 999px;
+  --shadow-soft: 0 12px 32px rgb(0 64 220 / 0.1), 0 2px 8px rgb(0 0 0 / 0.06);
+  --shadow-card: 0 18px 48px rgb(15 23 42 / 0.12), 0 2px 10px rgb(0 0 0 / 0.06);
+
+  /* Scroll diagonal: tan(24deg) desktop, tan(18deg) tablet, tan(10deg) mobile */
+  --tan-theta: 0.32;
+  --diag-max-shift: 12vw;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.22, 1.25, 0.36, 1);
+
+  color-scheme: light;
+}
+
+html[data-theme='night'] {
+  color-scheme: dark;
+  --success: #4ade80;
+  --warning: #ffc15e;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  background-color: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-reduced-motion='true'] {
+  scroll-behavior: auto;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  overflow-x: clip;
+  background: transparent;
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+/* Foco acessível WCAG 2.2 AA (3px azul + offset 2px) */
+:focus-visible {
+  outline: 3px solid var(--blue-400);
+  outline-offset: 2px;
+}
+
+.sr-only,
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  background: var(--blue-500);
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: var(--r-pill);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-soft);
+}
+.skip-link:focus {
+  top: 16px;
+}
+
+/* ==========================================================================
+   CAMADA L0 — MUNDO 3D FIXO + FALLBACK GRADIENTE
+   ========================================================================== */
+.world-canvas-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(65% 55% at 78% 24%, rgb(0 130 251 / 0.11), transparent 70%),
+    radial-gradient(55% 55% at 15% 85%, rgb(242 169 59 / 0.14), transparent 70%),
+    var(--surface);
+  transition: background-color 0.25s linear;
+}
+
+.world-canvas-wrap canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-out);
+}
+
+.world-canvas-wrap[data-ready='true'] canvas {
+  opacity: 1;
+}
+
+/* Poster instantâneo SSR do Muse no Hero (crossfade suave quando o 3D fica pronto) */
+.hero-poster-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-inline-end: 8vw;
+  opacity: 1;
+  transition: opacity 0.5s var(--ease-out);
+}
+
+.hero-poster-backdrop[data-hidden='true'] {
+  opacity: 0;
+}
+
+/* ==========================================================================
+   CAMADA L1 — CONTEÚDO SEMÂNTICO E SCROLL DIAGONAL
+   ========================================================================== */
+.passo-main {
+  position: relative;
+  z-index: 1;
+}
+
+.station {
+  position: relative;
+  width: 100%;
+  padding-inline: clamp(20px, 5.5vw, 80px);
+  scroll-margin-top: 84px;
+}
+
+.station-inner {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+}
+
+/* Scroll diagonal nativo por CSS Scroll-Driven Animations (compositor thread!) */
+.diag {
+  --diag-k: 0.7;
+  --diag-dir: 1;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    html:not([data-reduced-motion='true']) .diag {
+      animation: diag-glide linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+
+@keyframes diag-glide {
+  from {
+    translate: calc(-0.5 * var(--diag-k) * var(--diag-dir) * 22svh * var(--tan-theta)) 0;
+  }
+  to {
+    translate: calc(0.5 * var(--diag-k) * var(--diag-dir) * 22svh * var(--tan-theta)) 0;
+  }
+}
+
+/* Faixa diagonal visual discreta no modo estático / reduced-motion */
+.static-diorama-card {
+  display: none;
+}
+
+html[data-reduced-motion='true'] .static-diorama-card {
+  display: flex;
+}
+
+/* ==========================================================================
+   NAVEGAÇÃO TOPO (L2)
+   ========================================================================== */
+.top-nav {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 40;
+  padding: 12px clamp(16px, 4vw, 48px);
+  transition: background-color 0.25s var(--ease-out), border-color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+}
+
+.top-nav[data-scrolled='true'] {
+  background: var(--surface-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 4px 20px rgb(0 0 0 / 0.05);
+}
+
+.top-nav-inner {
+  max-width: 1360px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+}
+
+.brand-badge-exp {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: rgb(0 100 224 / 0.12);
+  color: var(--blue-500);
+  border: 1px solid rgb(0 100 224 / 0.24);
+}
+
+html[data-theme='night'] .brand-badge-exp {
+  color: #70b7ff;
+  background: rgb(0 130 251 / 0.18);
+  border-color: rgb(112 183 255 / 0.35);
+}
+
+.nav-links {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+}
+
+@media (min-width: 1180px) {
+  .nav-links {
+    display: flex;
+  }
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.nav-links a:hover,
+.nav-links a[aria-current='true'] {
+  color: var(--ink);
+  background: rgb(0 100 224 / 0.1);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Barra de progresso diagonal no topo */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-p));
+  background: var(--brand-gradient);
+  z-index: 50;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   BOTÕES E CONTROLES
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--r-pill);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: transform 0.15s var(--ease-spring), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: var(--blue-500);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgb(0 100 224 / 0.25);
+}
+
+.btn-primary:hover {
+  background: var(--blue-700);
+  box-shadow: 0 12px 26px rgb(0 64 220 / 0.34);
+}
+
+.btn-secondary {
+  background: var(--surface-raised);
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+.btn-secondary:hover {
+  border-color: var(--blue-400);
+  background: color-mix(in oklab, var(--surface-raised), var(--blue-400) 8%);
+}
+
+.btn-ghost {
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  color: var(--ink);
+  border-color: var(--border);
+  min-height: 38px;
+  padding: 6px 13px;
+  font-size: 0.82rem;
+}
+
+.btn-ghost:hover {
+  border-color: var(--blue-400);
+}
+
+.btn-ghost[aria-pressed='true'] {
+  background: rgb(0 100 224 / 0.14);
+  border-color: var(--blue-400);
+  color: var(--blue-500);
+}
+
+html[data-theme='night'] .btn-ghost[aria-pressed='true'] {
+  color: #82c2ff;
+}
+
+/* ==========================================================================
+   TIPOGRAFIA DE ESTAÇÕES E CARDS GLASS
+   ========================================================================== */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--blue-500);
+  background: rgb(0 100 224 / 0.09);
+  border: 1px solid rgb(0 100 224 / 0.2);
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  margin-bottom: 18px;
+}
+
+html[data-theme='night'] .eyebrow {
+  color: #7cc0ff;
+  background: rgb(0 130 251 / 0.15);
+  border-color: rgb(124 192 255 / 0.32);
+}
+
+.display-xl {
+  font-size: clamp(2.55rem, 6vw, 5.4rem);
+  line-height: 0.99;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.display-l {
+  font-size: clamp(2rem, 4.4vw, 3.8rem);
+  line-height: 1.05;
+  letter-spacing: -0.032em;
+  font-weight: 800;
+  margin: 0 0 16px;
+  text-wrap: balance;
+}
+
+.heading-m {
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.body-l {
+  font-size: clamp(1.04rem, 1.3vw, 1.22rem);
+  line-height: 1.55;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.glass-card {
+  background: var(--surface-glass);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--border);
+  border-radius: var(--r-l);
+  box-shadow: var(--shadow-card);
+  padding: clamp(20px, 2.6vw, 32px);
+}
+
+/* ==========================================================================
+   ESTAÇÃO 1 — HERO ("Muse atrás do título")
+   ========================================================================== */
+.station-hero {
+  min-height: 104svh;
+  display: flex;
+  align-items: center;
+  padding-top: 96px;
+  padding-bottom: 64px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 40px;
+  }
+}
+
+.hero-headline-wrap {
+  position: relative;
+  z-index: 2;
+}
+
+/* Verbo rotativo abaixo do H1 */
+.verb-ribbon {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: clamp(1.08rem, 2vw, 1.45rem);
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.verb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 15px;
+  border-radius: var(--r-pill);
+  background: var(--brand-gradient);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgb(0 100 224 / 0.25);
+}
+
+.verb-pause-btn {
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-glass);
+  color: var(--ink-muted);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0 10px;
+}
+
+.hero-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 560px;
+  margin-top: 24px;
+}
+
+/* Campo de meta */
+.goal-box {
+  background: var(--surface-glass);
+  backdrop-filter: blur(22px);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-l);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-soft);
+}
+
+.goal-label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.goal-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.text-input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: max(1rem, 1em);
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: var(--r-m);
+  border: 1.5px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--ink);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.text-input:focus {
+  border-color: var(--blue-500);
+  box-shadow: 0 0 0 4px rgb(0 130 251 / 0.16);
+  outline: none;
+}
+
+.text-input:user-invalid,
+.text-input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.goal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.chip-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  min-height: 36px;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.chip-btn:hover {
+  border-color: var(--blue-400);
+  transform: translateY(-1px);
+}
+
+.chip-btn[aria-pressed='true'] {
+  background: var(--blue-500);
+  color: #fff;
+  border-color: var(--blue-500);
+}
+
+.goal-active-banner {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: var(--r-s);
+  background: var(--success-bg);
+  color: var(--success);
+  font-size: 0.84rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Formulário inline de cadastro (demo) */
+.auth-card {
+  background: var(--surface-glass);
+  backdrop-filter: blur(22px);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-l);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.auth-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 540px) {
+  .auth-row {
+    flex-direction: row;
+  }
+}
+
+.field-error {
+  margin: 6px 0 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.auth-meta-row {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.auth-disclaimer {
+  margin: 10px 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+/* Indicador de scroll diagonal */
+.scroll-cue {
+  margin-top: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.scroll-cue-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-pill);
+  background: var(--surface-glass);
+  border: 1px solid var(--border);
+  transform: rotate(35deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduced-motion='true']) .scroll-cue-arrow {
+    animation: diag-bounce 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes diag-bounce {
+  0%, 100% {
+    transform: translate(0, 0) rotate(35deg);
+  }
+  50% {
+    transform: translate(5px, 5px) rotate(35deg);
+  }
+}
+
+/* ==========================================================================
+   ESTAÇÃO 2 — 6 DOMÍNIOS EM ZIG-ZAG DIAGONAL
+   ========================================================================== */
+.station-life {
+  padding-block: 110px 140px;
+}
+
+.life-header {
+  max-width: 680px;
+  margin-bottom: 72px;
+}
+
+.domains-track {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(110px, 18vh, 210px);
+}
+
+.domain-row {
+  display: flex;
+  width: 100%;
+}
+
+.domain-row[data-side='left'] {
+  justify-content: flex-start;
+}
+
+.domain-row[data-side='right'] {
+  justify-content: flex-end;
+}
+
+.domain-card {
+  width: 100%;
+  max-width: 470px;
+}
+
+.domain-card[data-highlighted='true'] {
+  border-color: var(--blue-400);
+  box-shadow: 0 0 0 3px rgb(0 130 251 / 0.16), var(--shadow-card);
+}
+
+.domain-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--blue-500);
+  margin-bottom: 10px;
+}
+
+html[data-theme='night'] .domain-tag {
+  color: #7cc0ff;
+}
+
+.task-toast {
+  margin-top: 16px;
+  padding: 13px 15px;
+  border-radius: var(--r-m);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.task-toast-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.status-pill[data-status='concluído'],
+.status-pill[data-status='aprovado por você'] {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.status-pill[data-status='aguardando você'] {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.status-pill[data-status='planejado'] {
+  background: rgb(0 100 224 / 0.12);
+  color: var(--blue-500);
+}
+
+html[data-theme='night'] .status-pill[data-status='planejado'] {
+  color: #82c2ff;
+}
+
+/* ==========================================================================
+   ESTAÇÃO 3 — VM SEGURA (CUBO DE VIDRO + ASSUMIR CONTROLE)
+   ========================================================================== */
+.station-vm {
+  min-height: 125svh;
+  display: flex;
+  align-items: center;
+  padding-block: 110px;
+}
+
+.vm-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .vm-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.spec-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 22px;
+}
+
+.spec-pill {
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.vm-browser-mock {
+  border-radius: var(--r-l);
+  overflow: hidden;
+  border: 1.5px solid var(--blue-400);
+  background: var(--surface-glass);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 22px 60px rgb(0 100 224 / 0.18);
+}
+
+.vm-browser-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: rgb(0 100 224 / 0.08);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.vm-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.vm-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.vm-browser-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vm-hotspot {
+  width: 100%;
+  text-align: left;
+  padding: 13px 16px;
+  border-radius: var(--r-m);
+  border: 1.5px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.vm-hotspot:hover:not(:disabled) {
+  border-color: var(--blue-400);
+  transform: translateX(3px);
+}
+
+.vm-hotspot[data-selected='true'] {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+
+/* ==========================================================================
+   ESTAÇÃO 4 — RIO DE BALÕES
+   ========================================================================== */
+.station-comm {
+  min-height: 115svh;
+  display: flex;
+  align-items: center;
+  padding-block: 110px;
+}
+
+.comm-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  margin-top: 32px;
+}
+
+@media (min-width: 820px) {
+  .comm-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.bubble-card {
+  position: relative;
+  border-radius: var(--r-l);
+  padding: 20px 22px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+}
+
+.bubble-channel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.bubble-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.bubble-user {
+  font-weight: 700;
+  font-size: 1.03rem;
+  margin: 0 0 8px;
+}
+
+.bubble-reply {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  padding-left: 12px;
+  border-left: 3px solid var(--blue-400);
+}
+
+/* ==========================================================================
+   ESTAÇÃO 5 — O PORTÃO & TRILHA DE AUDITORIA
+   ========================================================================== */
+.station-control {
+  min-height: 145svh;
+  display: flex;
+  align-items: center;
+  padding-block: 120px;
+}
+
+.control-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+@media (min-width: 980px) {
+  .control-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+}
+
+.approval-card {
+  border-radius: var(--r-l);
+  padding: 24px;
+  background: var(--surface-raised);
+  border: 2px solid var(--blue-500);
+  box-shadow: 0 24px 64px rgb(0 100 224 / 0.22);
+}
+
+.approval-item {
+  margin: 14px 0 18px;
+  padding: 14px 16px;
+  border-radius: var(--r-m);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.approval-price {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--blue-500);
+  white-space: nowrap;
+}
+
+.approval-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.audit-log {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.84rem;
+}
+
+.audit-row {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-s);
+  background: var(--surface-raised);
+  border: 1px dashed var(--border);
+}
+
+/* ==========================================================================
+   ESTAÇÃO 6 — AS 5 CASCAS (TRANSIÇÃO PARA A NOITE)
+   ========================================================================== */
+.station-trust {
+  min-height: 115svh;
+  display: flex;
+  align-items: center;
+  padding-block: 110px;
+}
+
+.layers-list {
+  list-style: none;
+  margin: 26px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 760px) {
+  .layers-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.layer-item {
+  padding: 16px 18px;
+  border-radius: var(--r-m);
+  background: var(--surface-glass);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.layer-num {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--brand-gradient);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   ESTAÇÃO 7 — PÁSSARO DE ORIGAMI (PROATIVIDADE)
+   ========================================================================== */
+.station-proactive {
+  min-height: 115svh;
+  display: flex;
+  align-items: center;
+  padding-block: 110px;
+}
+
+.ideas-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  margin-top: 28px;
+}
+
+@media (min-width: 860px) {
+  .ideas-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.idea-note {
+  position: relative;
+  padding: 22px;
+  border-radius: var(--r-l);
+  background: var(--surface-glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--orange-origami);
+  box-shadow: var(--shadow-card);
+}
+
+.idea-tag {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--orange-origami);
+  margin-bottom: 8px;
+  display: block;
+}
+
+/* ==========================================================================
+   ESTAÇÃO 8 — A OFICINA (APPS & FERRAMENTAS)
+   ========================================================================== */
+.station-workshop {
+  min-height: 125svh;
+  display: flex;
+  align-items: center;
+  padding-block: 110px;
+}
+
+.workshop-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  margin-top: 28px;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .workshop-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+.perm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.perm-row:last-child {
+  border-bottom: 0;
+}
+
+.perm-switches {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  min-height: 40px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.switch-track {
+  width: 34px;
+  height: 20px;
+  border-radius: var(--r-pill);
+  background: var(--border);
+  position: relative;
+  transition: background-color 0.18s ease;
+}
+
+.switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: translate 0.18s var(--ease-spring);
+}
+
+.switch-btn[aria-checked='true'] {
+  border-color: var(--blue-400);
+}
+
+.switch-btn[aria-checked='true'] .switch-track {
+  background: var(--blue-500);
+}
+
+.switch-btn[aria-checked='true'] .switch-thumb {
+  translate: 14px 0;
+}
+
+/* ==========================================================================
+   ESTAÇÃO 9 — BIFURCAÇÃO (3 PORTAS EM FORMA DE ÍCONE DE APP)
+   ========================================================================== */
+.station-more {
+  min-height: 105svh;
+  display: flex;
+  align-items: center;
+  padding-block: 110px;
+}
+
+.doors-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px;
+  margin-top: 32px;
+}
+
+@media (min-width: 860px) {
+  .doors-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.door-card {
+  text-align: left;
+  border-radius: var(--r-app);
+  padding: 28px 24px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(22px);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  transition: transform 0.25s var(--ease-spring), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.door-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--blue-400);
+  box-shadow: 0 24px 56px rgb(0 100 224 / 0.22);
+}
+
+/* ==========================================================================
+   ESTAÇÃO 10 — CHEGADA & RODAPÉ
+   ========================================================================== */
+.station-arrival {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding-block: 110px 80px;
+}
+
+.arrival-card {
+  max-width: 640px;
+}
+
+.store-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.store-pill {
+  padding: 8px 14px;
+  border-radius: var(--r-m);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.site-footer {
+  position: relative;
+  z-index: 2;
+  border-top: 1px solid var(--border);
+  background: var(--surface-glass);
+  backdrop-filter: blur(20px);
+  padding: 44px clamp(20px, 5.5vw, 80px) 104px;
+}
+
+.footer-inner {
+  max-width: 1320px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footer-link-btn {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-link-btn:hover {
+  color: var(--blue-500);
+}
+
+/* ==========================================================================
+   PASSAPORTE FLUTUANTE (CTA PERSISTENTE — L2)
+   ========================================================================== */
+.passport {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 38;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px 8px 10px;
+  min-height: 52px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid rgb(0 130 251 / 0.35);
+  background: var(--surface-raised);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 14px 36px rgb(0 64 220 / 0.24);
+  transition: transform 0.28s var(--ease-spring), opacity 0.24s ease;
+}
+
+.passport[data-visible='false'] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(24px) scale(0.94);
+}
+
+.passport:hover {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 640px) {
+  .passport {
+    left: 16px;
+    right: 16px;
+    justify-content: space-between;
+  }
+}
+
+/* ==========================================================================
+   MODAL NATIVO <dialog> (Modern Web Guidance)
+   ========================================================================== */
+dialog.passo-dialog {
+  width: min(640px, calc(100vw - 28px));
+  max-height: calc(100svh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-l);
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: 0 32px 80px rgb(0 0 0 / 0.36);
+  overflow: auto;
+}
+
+dialog.passo-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.passo-dialog::backdrop {
+  background: rgb(10 14 28 / 0.56);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.dialog-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 16px;
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--border);
+}
+
+.dialog-body {
+  padding: 22px 24px 26px;
+}
+
+/* ==========================================================================
+   CHAT SANDBOX ONBOARDING
+   ========================================================================== */
+.sandbox-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-m);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.chat-msg {
+  max-width: 88%;
+  padding: 11px 14px;
+  border-radius: 16px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.chat-msg[data-role='muse'] {
+  align-self: flex-start;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+}
+
+.chat-msg[data-role='user'] {
+  align-self: flex-end;
+  background: var(--blue-500);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   DEBUG HUD (?debug=1)
+   ========================================================================== */
+.debug-hud {
+  position: fixed;
+  bottom: 20px;
+  left: 16px;
+  z-index: 60;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.74rem;
+  background: rgb(15 18 28 / 0.88);
+  color: #e2e8f0;
+  padding: 10px 12px;
+  border-radius: var(--r-s);
+  border: 1px solid rgb(124 192 255 / 0.35);
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   RESPONSIVIDADE E FORCED COLORS
+   ========================================================================== */
+@media (max-width: 959px) {
+  :root {
+    --tan-theta: 0.16;
+  }
+}
+
+@media (max-width: 360px) {
+  :root {
+    --tan-theta: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .glass-card,
+  .auth-card,
+  .goal-box,
+  .door-card,
+  .approval-card,
+  .passport {
+    border: 2px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+  .btn-primary {
+    border: 2px solid ButtonText;
+  }
+}
