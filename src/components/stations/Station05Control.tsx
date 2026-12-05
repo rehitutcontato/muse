@@ -3,6 +3,7 @@
 import { COPY_PT_BR } from '@/lib/i18n/pt-BR';
 import { passoStore, usePassoState } from '@/lib/scroll/store';
 import { soundEngine } from '@/lib/audio/soundEngine';
+import { IconCheck, IconLock } from '@/components/ui/Icons';
 
 export function Station05Control() {
   const state = usePassoState();
@@ -39,11 +40,22 @@ export function Station05Control() {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
               <span className="status-pill" data-status={state.gateDecision === 'approved' ? 'aprovado por você' : 'aguardando você'}>
-                {state.gateDecision === 'approved'
-                  ? '✓ Aprovado · Portão aberto'
-                  : state.gateDecision === 'declined'
-                    ? '✓ Recusado · Respeitado'
-                    : `🚧 ${COPY_PT_BR.control.card.badge}`}
+                {state.gateDecision === 'approved' ? (
+                  <>
+                    <IconCheck size={12} />
+                    <span>Aprovado · Portão aberto</span>
+                  </>
+                ) : state.gateDecision === 'declined' ? (
+                  <>
+                    <IconCheck size={12} />
+                    <span>Recusado · Respeitado</span>
+                  </>
+                ) : (
+                  <>
+                    <IconLock size={12} />
+                    <span>{COPY_PT_BR.control.card.badge}</span>
+                  </>
+                )}
               </span>
               <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', fontWeight: 600 }}>
                 Estação interativa
@@ -70,7 +82,8 @@ export function Station05Control() {
                 className="btn btn-primary"
                 onClick={() => handleDecision('approved')}
               >
-                ✓ {COPY_PT_BR.control.card.approveBtn}
+                <IconCheck size={15} />
+                <span>{COPY_PT_BR.control.card.approveBtn}</span>
               </button>
               <button
                 type="button"

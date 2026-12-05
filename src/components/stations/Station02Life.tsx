@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { COPY_PT_BR } from '@/lib/i18n/pt-BR';
 import { usePassoState } from '@/lib/scroll/store';
+import { DomainIcon, IconCheck, IconClock, IconFlag } from '@/components/ui/Icons';
 
 export function Station02Life() {
   const state = usePassoState();
@@ -53,11 +54,13 @@ export function Station02Life() {
                   }}
                 >
                   <div className="domain-tag">
-                    <span aria-hidden="true">{domain.icon}</span>
-                    <span>
-                      {domain.objectLabel}
-                      {isMatched ? ' · 🚩 Sua meta' : ''}
-                    </span>
+                    <DomainIcon id={domain.id} size={15} />
+                    <span>{domain.objectLabel}</span>
+                    {isMatched && (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        · <IconFlag size={13} /> Sua meta
+                      </span>
+                    )}
                   </div>
 
                   <h3 className="heading-m">{domain.title}</h3>
@@ -69,9 +72,7 @@ export function Station02Life() {
                     <div className="task-toast-top">
                       <span>Muse · agora</span>
                       <span className="status-pill" data-status={toastStatus}>
-                        <span aria-hidden="true">
-                          {toastStatus === 'aguardando você' ? '⏳' : '✓'}
-                        </span>
+                        {toastStatus === 'aguardando você' ? <IconClock size={12} /> : <IconCheck size={12} />}
                         <span>{toastStatus}</span>
                       </span>
                     </div>

@@ -4,6 +4,7 @@ import { useId, useRef, useState, type FormEvent } from 'react';
 import { COPY_PT_BR } from '@/lib/i18n/pt-BR';
 import { frameState, passoStore, usePassoState } from '@/lib/scroll/store';
 import { soundEngine } from '@/lib/audio/soundEngine';
+import { IconAlert, IconCheck } from './Icons';
 
 function validateContact(value: string): string {
   const v = value.trim();
@@ -123,9 +124,9 @@ export function AuthInlineForm({
         </div>
 
         {error && (
-          <p id={errorId} className="field-error" role="alert">
-            <span aria-hidden="true">⚠️ </span>
-            {error}
+          <p id={errorId} className="field-error" role="alert" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <IconAlert size={15} />
+            <span>{error}</span>
           </p>
         )}
 
@@ -143,8 +144,9 @@ export function AuthInlineForm({
           </button>
 
           {!compact && (
-            <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', fontWeight: 600 }}>
-              ✓ Você aprova tudo antes
+            <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <IconCheck size={14} />
+              <span>Você aprova tudo antes</span>
             </span>
           )}
         </div>

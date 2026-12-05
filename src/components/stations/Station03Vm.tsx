@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { COPY_PT_BR } from '@/lib/i18n/pt-BR';
 import { passoStore, usePassoState } from '@/lib/scroll/store';
 import { soundEngine } from '@/lib/audio/soundEngine';
+import { IconCheck, IconCursor, IconReturn } from '@/components/ui/Icons';
 
 export function Station03Vm() {
   const state = usePassoState();
@@ -33,7 +34,7 @@ export function Station03Vm() {
           <div className="spec-pills">
             {COPY_PT_BR.vm.specs.map((spec) => (
               <span key={spec} className="spec-pill">
-                ✦ {spec}
+                {spec}
               </span>
             ))}
           </div>
@@ -46,7 +47,7 @@ export function Station03Vm() {
               passoStore.setVmTakeover(!state.vmTakeover);
             }}
           >
-            <span aria-hidden="true">{state.vmTakeover ? '🤝' : '🖱️'}</span>
+            {state.vmTakeover ? <IconReturn size={15} /> : <IconCursor size={15} />}
             <span>{state.vmTakeover ? COPY_PT_BR.vm.releaseBtn : COPY_PT_BR.vm.takeoverBtn}</span>
           </button>
         </div>
@@ -99,7 +100,7 @@ export function Station03Vm() {
                   }}
                 >
                   <span>{spot.label}</span>
-                  <span aria-hidden="true">{selected ? '✓' : '→'}</span>
+                  <span aria-hidden="true">{selected ? <IconCheck size={15} /> : '→'}</span>
                 </button>
               );
             })}

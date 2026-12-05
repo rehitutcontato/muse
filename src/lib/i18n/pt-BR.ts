@@ -89,7 +89,7 @@ export const COPY_PT_BR = {
         objectLabel: 'Envelope gigante',
         toast: 'Organizei 214 e-mails. 6 precisam de você.',
         status: 'concluído',
-        icon: '✉️',
+        icon: 'mail',
       },
       {
         id: 'travel',
@@ -98,7 +98,7 @@ export const COPY_PT_BR = {
         objectLabel: 'Avião de papel',
         toast: 'Achei voos para Floripa R$ 312 mais baratos. Quer que eu reserve?',
         status: 'aguardando você',
-        icon: '✈️',
+        icon: 'travel',
       },
       {
         id: 'shop',
@@ -107,7 +107,7 @@ export const COPY_PT_BR = {
         objectLabel: 'Carrinho de compras',
         toast: 'Melhor preço encontrado no tênis azul. Aguardando sua aprovação.',
         status: 'aguardando você',
-        icon: '🛒',
+        icon: 'shop',
       },
       {
         id: 'money',
@@ -116,7 +116,7 @@ export const COPY_PT_BR = {
         objectLabel: 'Cofrinho',
         toast: 'Cancelei 2 assinaturas que você não usa: +R$ 79/mês.',
         status: 'aprovado por você',
-        icon: '🐷',
+        icon: 'money',
       },
       {
         id: 'calendar',
@@ -125,7 +125,7 @@ export const COPY_PT_BR = {
         objectLabel: 'Calendário-escadaria',
         toast: 'Remarquei o dentista para não bater com a reunião.',
         status: 'concluído',
-        icon: '📅',
+        icon: 'calendar',
       },
       {
         id: 'fitness',
@@ -134,7 +134,7 @@ export const COPY_PT_BR = {
         objectLabel: 'Tênis de corrida',
         toast: 'Seu plano da semana: 3 corridas de 25 min.',
         status: 'concluído',
-        icon: '👟',
+        icon: 'fitness',
       },
     ] satisfies DomainItem[],
   },
@@ -185,7 +185,7 @@ export const COPY_PT_BR = {
         id: 'voice',
         name: 'Modo de voz',
         accent: '#0082FB',
-        message: '🎙️ “Reserva uma mesa pra dois sábado às 20h”',
+        message: '“Reserva uma mesa pra dois sábado às 20h”',
         reply: 'Encontrei vaga no bistrô favorito. Posso confirmar?',
       },
     ],

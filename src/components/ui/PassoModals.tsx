@@ -6,6 +6,7 @@ import { passoStore, usePassoState } from '@/lib/scroll/store';
 import { soundEngine } from '@/lib/audio/soundEngine';
 import { AuthInlineForm } from './AuthInlineForm';
 import { MuseMiniAvatar } from './MuseLogo';
+import { IconCheck, IconClose, IconFlag } from './Icons';
 
 interface ChatItem {
   role: 'muse' | 'user';
@@ -79,12 +80,13 @@ function OnboardingSandbox() {
               { role: 'user', text: 'Sim! Pode rodar o Passo 1.' },
               {
                 role: 'muse',
-                text: '✓ Passo 1 concluído na VM Segura! Criei a lista comparativa e deixei o resumo pronto para sua aprovação.',
+                text: 'Passo 1 concluído na VM Segura. Criei a lista comparativa e deixei o resumo pronto para sua aprovação.',
               },
             ]);
           }}
         >
-          {stepDone ? '✓ Passo 1 simulado' : 'Aprovar e simular Passo 1'}
+          {stepDone && <IconCheck size={15} />}
+          <span>{stepDone ? 'Passo 1 simulado' : 'Aprovar e simular Passo 1'}</span>
         </button>
 
         <button
@@ -215,7 +217,8 @@ export function PassoModals() {
             </div>
             <form method="dialog">
               <button type="submit" className="btn btn-ghost" aria-label="Fechar janela">
-                ✕ Fechar
+                <IconClose size={15} />
+                <span>Fechar</span>
               </button>
             </form>
           </div>
@@ -224,8 +227,9 @@ export function PassoModals() {
             {state.activeModal === 'passport' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 {state.goal && (
-                  <p style={{ margin: 0, fontWeight: 700, color: 'var(--blue-500)' }}>
-                    🚩 Meta carregada: “{state.goal}”
+                  <p style={{ margin: 0, fontWeight: 700, color: 'var(--blue-500)', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+                    <IconFlag size={15} />
+                    <span>Meta carregada: “{state.goal}”</span>
                   </p>
                 )}
                 <AuthInlineForm ctaLocation="passport" compact />

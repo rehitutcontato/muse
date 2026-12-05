@@ -59,7 +59,7 @@ function drawSummitLaptopScreen(canvas: HTMLCanvasElement, goal: string) {
 
   ctx.fillStyle = '#22C55E';
   ctx.font = '700 22px "Segoe UI", sans-serif';
-  ctx.fillText('✓ Passo 1 pronto · Aguardando você', 22, 190);
+  ctx.fillText('Passo 1 pronto · Aguardando você', 22, 190);
 }
 
 /**

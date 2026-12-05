@@ -4,6 +4,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react';
 import { COPY_PT_BR } from '@/lib/i18n/pt-BR';
 import { frameState, passoStore, usePassoState } from '@/lib/scroll/store';
 import { soundEngine } from '@/lib/audio/soundEngine';
+import { IconCheck, IconFlag } from './Icons';
 
 export function GoalInput() {
   const inputId = useId();
@@ -69,7 +70,7 @@ export function GoalInput() {
             }}
           />
           <button type="submit" className="btn btn-secondary">
-            <span aria-hidden="true">🚩</span>
+            <IconFlag size={15} />
             <span>{COPY_PT_BR.hero.goalSubmit}</span>
           </button>
         </div>
@@ -101,7 +102,10 @@ export function GoalInput() {
 
       {state.goal && (
         <div className="goal-active-banner" role="status" aria-live="polite">
-          <span>✓ Bandeira fincada: “{state.goal}”</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <IconCheck size={15} />
+            <span>Bandeira fincada: “{state.goal}”</span>
+          </span>
           <button
             type="button"
             className="footer-link-btn"

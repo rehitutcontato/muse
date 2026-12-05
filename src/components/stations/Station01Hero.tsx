@@ -5,6 +5,7 @@ import { COPY_PT_BR } from '@/lib/i18n/pt-BR';
 import { passoStore, usePassoState } from '@/lib/scroll/store';
 import { GoalInput } from '@/components/ui/GoalInput';
 import { AuthInlineForm } from '@/components/ui/AuthInlineForm';
+import { IconPause, IconPlay, IconSparkle } from '@/components/ui/Icons';
 
 export function Station01Hero() {
   const state = usePassoState();
@@ -25,7 +26,7 @@ export function Station01Hero() {
       <div className="station-inner hero-grid">
         <div className="hero-headline-wrap">
           <div className="eyebrow">
-            <span aria-hidden="true">✦</span>
+            <IconSparkle size={14} />
             <span>{COPY_PT_BR.hero.eyebrow}</span>
           </div>
 
@@ -44,7 +45,7 @@ export function Station01Hero() {
               onClick={() => passoStore.setPausedVerbs(!state.pausedVerbs)}
               aria-label={state.pausedVerbs ? 'Retomar lista de ações' : 'Pausar lista de ações'}
             >
-              {state.pausedVerbs ? '▶' : '⏸'}
+              {state.pausedVerbs ? <IconPlay size={13} /> : <IconPause size={13} />}
             </button>
           </div>
 

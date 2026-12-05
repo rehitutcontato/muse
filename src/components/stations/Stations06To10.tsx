@@ -4,6 +4,7 @@ import { COPY_PT_BR } from '@/lib/i18n/pt-BR';
 import { passoStore, usePassoState, type AppId } from '@/lib/scroll/store';
 import { soundEngine } from '@/lib/audio/soundEngine';
 import { AuthInlineForm } from '@/components/ui/AuthInlineForm';
+import { IconDocument, IconPlug, IconSend, IconShield, IconWrench } from '@/components/ui/Icons';
 
 export function Station06Trust() {
   return (
@@ -76,8 +77,9 @@ export function Station07Proactive() {
                 aria-label="Ideia do Muse"
                 style={{ ['--diag-k' as string]: 0.5, ['--diag-dir' as string]: idx % 2 === 0 ? 1 : -1 }}
               >
-                <span className="idea-tag">
-                  🕊️ {isCustom ? 'Sua meta · Origami' : idea.tag}
+                <span className="idea-tag" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <IconSend size={13} />
+                  <span>{isCustom ? 'Sua meta · Origami' : idea.tag}</span>
                 </span>
                 <h3 className="heading-m" style={{ fontSize: '1.18rem' }}>
                   {isCustom ? `Sobre “${state.goal}”` : idea.title}
@@ -119,8 +121,9 @@ export function Station08Workshop() {
 
         <div className="workshop-grid">
           <div className="glass-card">
-            <p style={{ margin: '0 0 8px', fontSize: '0.84rem', fontWeight: 700, color: 'var(--blue-400)' }}>
-              🔌 {COPY_PT_BR.workshop.demoNotice}
+            <p style={{ margin: '0 0 8px', fontSize: '0.84rem', fontWeight: 700, color: 'var(--blue-400)', display: 'flex', alignItems: 'center', gap: 7 }}>
+              <IconPlug size={15} />
+              <span>{COPY_PT_BR.workshop.demoNotice}</span>
             </p>
 
             {COPY_PT_BR.workshop.apps.map((app) => {
@@ -166,7 +169,10 @@ export function Station08Workshop() {
           </div>
 
           <aside className="glass-card" style={{ borderColor: 'var(--orange-origami)' }}>
-            <span className="idea-tag">🛠️ {COPY_PT_BR.workshop.createdTool.badge}</span>
+            <span className="idea-tag" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <IconWrench size={13} />
+              <span>{COPY_PT_BR.workshop.createdTool.badge}</span>
+            </span>
             <h3 className="heading-m">{COPY_PT_BR.workshop.createdTool.title}</h3>
             <p style={{ margin: 0, color: 'var(--ink-muted)', fontSize: '0.94rem' }}>
               {COPY_PT_BR.workshop.createdTool.desc}
@@ -223,14 +229,16 @@ export function Station09More() {
             className="btn btn-ghost"
             onClick={() => passoStore.openModal('door-security')}
           >
-            🛡️ {COPY_PT_BR.more.securityLink}
+            <IconShield size={15} />
+            <span>{COPY_PT_BR.more.securityLink}</span>
           </button>
           <button
             type="button"
             className="btn btn-ghost"
             onClick={() => passoStore.openModal('prd')}
           >
-            📄 {COPY_PT_BR.more.prdLink}
+            <IconDocument size={15} />
+            <span>{COPY_PT_BR.more.prdLink}</span>
           </button>
         </div>
       </div>
@@ -294,7 +302,7 @@ export function FooterGround() {
           ))}
         </div>
         <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--ink-muted)', fontStyle: 'italic' }}>
-          ✦ {COPY_PT_BR.footer.easterEggHint}
+          {COPY_PT_BR.footer.easterEggHint}
         </p>
       </div>
     </footer>

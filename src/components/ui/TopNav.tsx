@@ -5,6 +5,7 @@ import { COPY_PT_BR } from '@/lib/i18n/pt-BR';
 import { passoStore, usePassoState } from '@/lib/scroll/store';
 import { soundEngine } from '@/lib/audio/soundEngine';
 import { MuseMark } from './MuseLogo';
+import { IconPause, IconSparkle, IconVolumeOff, IconVolumeOn } from './Icons';
 
 export function TopNav() {
   const state = usePassoState();
@@ -69,7 +70,7 @@ export function TopNav() {
               onClick={toggleMotion}
               title="Alternar modo 3D / versão editorial estática"
             >
-              <span aria-hidden="true">{state.reducedMotion ? '✦' : '⏸'}</span>
+              {state.reducedMotion ? <IconSparkle size={14} /> : <IconPause size={14} />}
               <span>{state.reducedMotion ? COPY_PT_BR.nav.motionFull : COPY_PT_BR.nav.motionReduce}</span>
             </button>
 
@@ -80,7 +81,7 @@ export function TopNav() {
               onClick={toggleSound}
               title="Ativar ou silenciar paisagem sonora procedural"
             >
-              <span aria-hidden="true">{state.soundEnabled ? '🔊' : '🔇'}</span>
+              {state.soundEnabled ? <IconVolumeOn size={15} /> : <IconVolumeOff size={15} />}
               <span>{state.soundEnabled ? COPY_PT_BR.nav.soundOn : COPY_PT_BR.nav.soundOff}</span>
             </button>
 

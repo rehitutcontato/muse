@@ -3,6 +3,7 @@
 import { COPY_PT_BR } from '@/lib/i18n/pt-BR';
 import { passoStore } from '@/lib/scroll/store';
 import { soundEngine } from '@/lib/audio/soundEngine';
+import { IconMessage, IconMic } from '@/components/ui/Icons';
 
 export function Station04Comm() {
   return (
@@ -25,7 +26,8 @@ export function Station04Comm() {
                 passoStore.openModal('onboarding');
               }}
             >
-              💬 {COPY_PT_BR.communication.whatsappCta}
+              <IconMessage size={16} />
+              <span>{COPY_PT_BR.communication.whatsappCta}</span>
             </button>
             <span style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', fontWeight: 600 }}>
               {COPY_PT_BR.communication.qrCaption}
@@ -47,7 +49,10 @@ export function Station04Comm() {
                 <span className="bubble-dot" style={{ background: ch.accent }} aria-hidden="true" />
                 <span>{ch.name}</span>
               </div>
-              <p className="bubble-user">{ch.message}</p>
+              <p className="bubble-user" style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                {ch.id === 'voice' && <IconMic size={16} />}
+                <span>{ch.message}</span>
+              </p>
               <p className="bubble-reply">Muse: {ch.reply}</p>
             </article>
           ))}
